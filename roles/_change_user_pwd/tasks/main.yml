@@ -1,16 +1,35 @@
 ---
+
+- name: Get Odoo container ID
+  ansible.builtin.command:
+    argv: "{{ docker_compose_bin + ['ps', '-q', 'odoo'] }}"
+    chdir: "{{ inv_compose_dir }}"
+  register: odoo_container_id
+  changed_when: false
+  become: true
+  become_user: "{{ inv_app_user }}"
+
 - name: Change Odoo user password
   ansible.builtin.expect:
-    command: docker exec -it app_odoo_1 bash -c 'odoo shell -p 8055'
+    command: >-
+      docker exec -it
+      -e ODOO_USER_LOGIN
+      -e ODOO_USER_PASSWORD
+      {{ odoo_container_id.stdout | trim }}
+      bash -c 'odoo shell -p 8055'
     responses:
       '>>> ':
-        # Encrypted login might have newlines, so we omit that.
-        - "login = '{{ user_login | trim }}'"
-        - "user = env['res.users'].search([('login', '=', login)])"
-        - True if user else exit()
-        - "user.password = '{{ user_pwd | trim}}'"
+        - "import os"
+        - "login = os.environ['ODOO_USER_LOGIN']"
+        - "password = os.environ['ODOO_USER_PASSWORD']"
+        - "user = env['res.users'].search([('login', '=', login)], limit=1)"
+        - "raise Exception('User not found') if not user else None"
+        - "user.password = password"
         - "env.cr.commit()"
         - exit()
+  environment:
+    ODOO_USER_LOGIN: "{{ user_login | trim }}"
+    ODOO_USER_PASSWORD: "{{ user_pwd | trim }}"
   become: true
   become_user: "{{ inv_app_user }}"
   no_log: true

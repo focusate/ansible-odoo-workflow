@@ -1,6 +1,6 @@
 ---
 - name: Stop Odoo container
-  ansible.builtin.command: "{{ docker_compose_bin }} rm -fsv odoo"
+  ansible.builtin.command: "{{ docker_compose_command }} rm -fsv odoo"
   args:
     chdir: "{{ inv_compose_dir }}"
   become: true
@@ -10,7 +10,7 @@
 - name: Drop existing db
   ansible.builtin.command:
     argv: >-
-      {{ docker_compose_bin.split() + [
+      {{ docker_compose_bin + [
         'exec',
         'db',
         'dropdb',
@@ -26,7 +26,7 @@
 - name: Create new db from template
   ansible.builtin.command:
     argv: >-
-      {{ docker_compose_bin.split() + [
+      {{ docker_compose_bin + [
         'exec',
         'db',
         'createdb',
@@ -43,7 +43,7 @@
 - name: Restore DB
   ansible.builtin.command:
     argv: >-
-      {{ docker_compose_bin.split() + [
+      {{ docker_compose_bin + [
         'run',
         '-e',
         'PGPASSWORD',

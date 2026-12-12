@@ -3,8 +3,8 @@
 - name: Force rebuild/restart all containers
   ansible.builtin.command:
     argv: >-
-      - {{ docker_compose_bin.split() + [
-          'down', '&&'] + docker_compose_bin.split() + ['up', '-d']
+      - {{ docker_compose_bin + [
+          'down', '&&'] + docker_compose_bin + ['up', '-d']
         }}
   args:
     chdir: "{{ inv_compose_dir }}"
@@ -27,6 +27,7 @@
       become: true
       become_user: "{{ inv_app_user }}"
 
+# TODO: get rid of compose v1
 - name: Start Odoo
   community.docker.docker_compose:
     project_name: "{{ inv_project_name }}"
@@ -34,6 +35,16 @@
   register: docker_compose_output
   become: true
   become_user: "{{ inv_app_user }}"
+  when: docker_compose_version == 'v1'
+
+- name: Start Odoo
+  community.docker.docker_compose_v2:
+    project_name: "{{ inv_project_name }}"
+    project_src: "{{ inv_compose_dir }}"
+  register: docker_compose_output
+  become: true
+  become_user: "{{ inv_app_user }}"
+  when: docker_compose_version == 'v2'
 
 - name: Remove dangling docker images
   community.docker.docker_prune:
@@ -47,7 +58,7 @@
   ansible.builtin.command:
     # For some reason postgres changes dont take effect using down/up.
     # So also restarting all services to make sure it does!
-    argv: "{{ docker_compose_bin.split() +  ['restart']}}"
+    argv: "{{ docker_compose_bin +  ['restart']}}"
   args:
     chdir: "{{ inv_compose_dir }}"
   become: true

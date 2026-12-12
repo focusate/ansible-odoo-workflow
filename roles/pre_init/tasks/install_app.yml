@@ -3,19 +3,26 @@
   ansible.builtin.pip:
     name:
       - docker==5.0.3
-      - docker-compose==1.29.2
       - odoorpc==0.8.0
       # Used to manage Odoo shell operations (like password change).
       - pexpect==4.8.0
       # For creating postgresql users/roles.
       - psycopg2-binary==2.9.9
-    extra_args: --user
+    extra_args: "{{ pip_extra_args }}"
 
-- name: Install AWS CLI
+- name: Install docker compose v1
   ansible.builtin.pip:
     name:
-      - awscli==1.27.8
-    extra_args: --user
+      - docker-compose==1.29.2
+    extra_args: "{{ pip_extra_args }}"
+  when: docker_compose_version == 'v1'
+
+- name: Install AWS CLI
+  ansible.builtin.apt:
+    name: awscli
+    state: present
+  # This needs root access to install, so reverting to original caller
+  become: false
   when: use_aws_ecr
 
 - name: Log into Docker Hub
@@ -27,7 +34,8 @@
   when: not use_aws_ecr
 
 - name: Get AWS ECR token
-  shell: "/opt/odoo/.local/bin/aws ecr get-login-password"
+  ansible.builtin.command:
+    cmd: /usr/bin/aws ecr get-login-password
   register: aws_ecr_token
   when: use_aws_ecr
 

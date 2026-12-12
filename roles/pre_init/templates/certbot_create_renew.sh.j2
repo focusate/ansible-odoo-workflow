@@ -1,6 +1,6 @@
 #!/bin/bash
 DIR={{ inv_compose_dir }}
-DOCKER_COMPOSE_BIN="{{ docker_compose_bin }}"
+DOCKER_COMPOSE_BIN="{{ docker_compose_command }}"
 EMAIL={{ certbot_email }}
 HOSTS=({{ inv_certbot_hosts | join(' ') }})
 cd $DIR

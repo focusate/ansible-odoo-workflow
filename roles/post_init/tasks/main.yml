@@ -6,14 +6,37 @@
   register: docker_compose_output
   become: true
   become_user: "{{ inv_app_user }}"
+  when: docker_compose_version == 'v1'
 
-- name: Save Odoo container status
-  set_fact:
-    odoo_ip: "{{ docker_compose_output.services.odoo.app_odoo_1.networks\
-      .app_backend.IPAddress }}"
+- name: Start Odoo
+  community.docker.docker_compose_v2:
+    project_name: "{{ inv_project_name }}"
+    project_src: "{{ inv_compose_dir }}"
+  register: docker_compose_output
+  become: true
+  become_user: "{{ inv_app_user }}"
+  when: docker_compose_version == 'v2'
+
+- name: Get Odoo container ID
+  ansible.builtin.command:
+    argv: "{{ docker_compose_bin + ['ps', '-q', 'odoo'] }}"
+    chdir: "{{ inv_compose_dir }}"
+  register: odoo_container_id
+  changed_when: false
+  become: true
+  become_user: "{{ inv_app_user }}"
+
+- name: Get Odoo container information
+  community.docker.docker_container_info:
+    name: "{{ odoo_container_id.stdout }}"
+  register: odoo_container_info
+
+- name: Save Odoo container IP
+  ansible.builtin.set_fact:
+    odoo_ip: "{{ odoo_container_info.container.NetworkSettings.Networks.app_backend.IPAddress }}"
 
 - name: Wait for Odoo port to be open
-  wait_for:
+  ansible.builtin.wait_for:
     host: "{{ odoo_ip }}"
     port: 8069
     state: started

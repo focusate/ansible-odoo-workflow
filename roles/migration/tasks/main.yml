@@ -2,7 +2,7 @@
 - name: Run migration scripts
   ansible.builtin.command:
     argv: >-
-      {{ docker_compose_bin.split() + [
+      {{ docker_compose_bin + [
           'run', '--rm', 'odoo', 'fc-migrate', migration_path
         ]
       }}

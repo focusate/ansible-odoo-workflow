@@ -2,7 +2,7 @@
 - name: Drop database if requested
   ansible.builtin.command:
     argv: >-
-      {{ docker_compose_bin.split() + [
+      {{ docker_compose_bin + [
           'run',
           '--rm',
           'odoo',

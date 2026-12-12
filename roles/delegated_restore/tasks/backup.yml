@@ -8,7 +8,7 @@
 - name: Backup db on delegated
   ansible.builtin.command:
     argv: >-
-      {{ docker_compose_bin.split() + [
+      {{ docker_compose_bin + [
         'run',
         '-e',
         'PGPASSWORD',
