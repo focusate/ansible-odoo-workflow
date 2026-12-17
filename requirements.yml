@@ -2,3 +2,6 @@
 roles:
   # Install a role from Ansible Galaxy.
   - name: geerlingguy.swap
+collections:
+  - name: community.docker
+    version: "==5.4.2"

@@ -14,7 +14,7 @@
   ansible.builtin.file:
     path: "{{ dpl_running_env_dir }}"
     state: directory
-  when: odoo_running_env
+  when: odoo_running_env != ""
 
 - name: Create AWS dir
   ansible.builtin.file:
@@ -61,7 +61,7 @@
     src: certbot_create_renew.sh.j2
     dest: "{{ dpl_certbot_create_renew_file }}"
     mode: a+x
-  when: inv_certbot_hosts
+  when: inv_certbot_hosts | length > 0
 
 - name: Create Nginx Maintenance Image file.
   ansible.builtin.copy:
@@ -82,7 +82,7 @@
   ansible.builtin.copy:
     src: "{{ inv_marabunta_custom_mig_file }}"
     dest: "{{ dpl_marabunta_custom_mig_file }}"
-  when: inv_marabunta_custom_mig_file
+  when: inv_marabunta_custom_mig_file is not none
 
 - name: Create PostgreSQL conf file.
   ansible.builtin.template:
@@ -113,7 +113,7 @@
     {{ item | basename | regex_replace('\\.j2$', '') }}"
   with_fileglob:
     - "{{ inv_running_env_templates }}/*.j2"
-  when: odoo_running_env
+  when: odoo_running_env != ""
 
 - name: Create Domain Bundle Certificate
   ansible.builtin.copy:

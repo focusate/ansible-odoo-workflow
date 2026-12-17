@@ -1,0 +1,2 @@
+---
+linux_distribution: "{{ ansible_facts['distribution'] | lower }}"

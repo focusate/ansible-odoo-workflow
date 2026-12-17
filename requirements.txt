@@ -1,0 +1,4 @@
+ansible==15.1.0
+# To avoid CryptographyDeprecationWarning: DSA. TODO: use latest one when ansible upgrades
+# to use non deprecation algorithm.
+cryptography==50.0.2

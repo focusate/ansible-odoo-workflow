@@ -14,6 +14,11 @@ You can use these playbooks to manage production and stage environments:
 * Setup Odoo container combined with nginx and PostgreSQL
 * Update Odoo container to take new changes.
 
+## Setup
+
+To install ansible and needed dependencies run `pip install -r requirements.txt` (
+requires python `3.15`)
+
 To use external roles, run `ansible-galaxy install -r requirements.yml`
 
 To set Swap, specify `SWAP_SIZE_MB` (mebibytes) on host.

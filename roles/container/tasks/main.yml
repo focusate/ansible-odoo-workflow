@@ -18,7 +18,7 @@
     apply:
       become: true
       become_user: "{{ inv_app_user }}"
-  when: inv_certbot_hosts
+  when: inv_certbot_hosts | length > 0
 
 - name: Set Up Odoo (update, install modules, setup config)
   include_tasks: setup.yml
@@ -27,16 +27,6 @@
       become: true
       become_user: "{{ inv_app_user }}"
 
-# TODO: get rid of compose v1
-- name: Start Odoo
-  community.docker.docker_compose:
-    project_name: "{{ inv_project_name }}"
-    project_src: "{{ inv_compose_dir }}"
-  register: docker_compose_output
-  become: true
-  become_user: "{{ inv_app_user }}"
-  when: docker_compose_version == 'v1'
-
 - name: Start Odoo
   community.docker.docker_compose_v2:
     project_name: "{{ inv_project_name }}"
@@ -44,7 +34,6 @@
   register: docker_compose_output
   become: true
   become_user: "{{ inv_app_user }}"
-  when: docker_compose_version == 'v2'
 
 - name: Remove dangling docker images
   community.docker.docker_prune:

@@ -10,13 +10,6 @@
       - psycopg2-binary==2.9.9
     extra_args: "{{ pip_extra_args }}"
 
-- name: Install docker compose v1
-  ansible.builtin.pip:
-    name:
-      - docker-compose==1.29.2
-    extra_args: "{{ pip_extra_args }}"
-  when: docker_compose_version == 'v1'
-
 - name: Install AWS CLI
   ansible.builtin.apt:
     name: awscli
@@ -26,24 +19,27 @@
   when: use_aws_ecr
 
 - name: Log into Docker Hub
-  docker_login:
+  community.docker.docker_login:
     registry_url: "{{ REGISTRY_URL | default('docker.io') }}"
     username: "{{ inv_registry_user }}"
     password: "{{ inv_shared_secrets.docker_token_r }}"
   no_log: true
+  check_mode: false
   when: not use_aws_ecr
 
 - name: Get AWS ECR token
   ansible.builtin.command:
     cmd: /usr/bin/aws ecr get-login-password
   register: aws_ecr_token
+  check_mode: false
   when: use_aws_ecr
 
 - name: Log into AWS ECR registry
-  docker_login:
+  community.docker.docker_login:
     registry_url: "{{ inv_aws_ecr_host }}"
     username: "AWS"
     password: "{{ aws_ecr_token.stdout }}"
     reauthorize: true
   no_log: true
+  check_mode: false
   when: use_aws_ecr
